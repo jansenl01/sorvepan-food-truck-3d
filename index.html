@@ -409,16 +409,7 @@
     if (girar.checked) marcarVista(null);
   });
 
-  // Entrada: começa girando e, 2 s depois de carregar, abre sozinho (a não ser que a pessoa já tenha escolhido)
-  let mexeu = false, vistaEscolhida = false;
-  [bFechado, bAberto].forEach((b) => b.addEventListener("click", () => { mexeu = true; }));
-  vistas.forEach((b) => b.addEventListener("click", () => { vistaEscolhida = true; }));
-  girar.addEventListener("change", () => { vistaEscolhida = true; });
   girar.checked = false;
-  mv.addEventListener("load", () => {
-    if (!reduzir && !vistaEscolhida) { girar.checked = true; mv.autoRotate = true; marcarVista(null); }
-    setTimeout(() => { if (!mexeu) irPara(true); }, 2000);
-  }, { once: true });
   // Alguns celulares (modo economia) só liberam o vídeo depois de um toque na tela
   window.addEventListener("pointerup", () => {
     if (telaTex && video.paused && bAberto.getAttribute("aria-pressed") === "true") {
