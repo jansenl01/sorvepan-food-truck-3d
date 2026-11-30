@@ -103,6 +103,7 @@
     h2 { font-size: 11px; letter-spacing: 0.04em; }
     button { font-size: 13px; padding: 6px 10px; min-height: 36px; }
     .alternar { gap: 4px; }
+    .so-pc { display: none; }
     .alternar button { padding: 6px 2px; font-size: 12px; line-height: 1.15; }
   }
 
@@ -157,8 +158,8 @@
       <div class="grupo">
         <h2>Escada</h2>
         <div class="alternar" role="group" aria-label="Mostrar a escada">
-          <button type="button" id="escada-com" aria-pressed="true">Com escada</button>
-          <button type="button" id="escada-sem" aria-pressed="false">Sem escada</button>
+          <button type="button" id="escada-com" aria-pressed="true" aria-label="Com escada">Com<span class="so-pc"> escada</span></button>
+          <button type="button" id="escada-sem" aria-pressed="false" aria-label="Sem escada">Sem<span class="so-pc"> escada</span></button>
         </div>
       </div>
 
