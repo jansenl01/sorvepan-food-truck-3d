@@ -158,8 +158,8 @@
       <div class="grupo">
         <h2>Escada</h2>
         <div class="alternar" role="group" aria-label="Mostrar a escada">
-          <button type="button" id="escada-com" aria-pressed="true" aria-label="Com escada">Com<span class="so-pc"> escada</span></button>
-          <button type="button" id="escada-sem" aria-pressed="false" aria-label="Sem escada">Sem<span class="so-pc"> escada</span></button>
+          <button type="button" id="escada-sem" aria-pressed="true" aria-label="Sem escada">Sem<span class="so-pc"> escada</span></button>
+          <button type="button" id="escada-com" aria-pressed="false" aria-label="Com escada">Com<span class="so-pc"> escada</span></button>
         </div>
       </div>
 
@@ -272,7 +272,7 @@
   // Escada: os materiais da escada têm o prefixo ESC_ no modelo; some e aparece com um fade leve
   const bEscCom = document.getElementById("escada-com");
   const bEscSem = document.getElementById("escada-sem");
-  let escAlvo = 1, escAtual = 1, escQuadro = null;
+  let escAlvo = 0, escAtual = 0, escQuadro = null;
   function materiaisEscada() {
     return (mv.model && mv.model.materials || []).filter((m) => (m.name || "").indexOf("ESC_") === 0);
   }
@@ -334,7 +334,7 @@
   }
   bEscCom.addEventListener("click", () => escada(true));
   bEscSem.addEventListener("click", () => escada(false));
-  mv.addEventListener("load", () => { if (escAlvo !== 1) { escAtual = escAlvo; aplicarEscada(escAtual); } });
+  mv.addEventListener("load", () => { if (escAlvo !== 1) { escAtual = escAlvo; aplicarEscada(escAtual); escadaNaCena(false); } });
 
   // Painel de LED da porta traseira: o vídeo do Pan roda na tela quando o caminhão abre e para quando fecha.
   // O vídeo é desenhado num canvas que vira a textura (e o brilho) do material Painel_LED_Tela.
