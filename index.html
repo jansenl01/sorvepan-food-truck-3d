@@ -375,19 +375,55 @@
   function marcarVista(botao) {
     vistas.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
   }
-  vistas.forEach((b) => b.addEventListener("click", () => {
+  // O giro automático gira o caminhão, não a câmera. Ao escolher uma vista, o giro para e o ângulo dele
+  // passa para a câmera (sem salto na tela), para "Frente", "Traseira" etc. mostrarem o lado certo.
+  const girar = document.getElementById("girar");
+  let pedidoVista = 0;
+  async function irParaVista(b) {
+    const pedido = ++pedidoVista;
+    girar.checked = false; mv.autoRotate = false;
+    marcarVista(b);
+    if (mv.loaded) {
+      const giro = Math.atan2(Math.sin(mv.turntableRotation), Math.cos(mv.turntableRotation));
+      if (Math.abs(giro) > 0.0001) {
+        const o = mv.getCameraOrbit();
+        mv.resetTurntableRotation(0);
+        mv.cameraOrbit = (o.theta - giro) + "rad " + o.phi + "rad " + o.radius + "m";
+        await mv.updateComplete;
+        mv.jumpCameraToGoal();
+        if (pedido !== pedidoVista) return;
+      }
+    }
     mv.cameraTarget = "auto auto auto";
     mv.cameraOrbit = b.dataset.orbita;
     mv.fieldOfView = "30deg";
-    marcarVista(b);
-  }));
+  }
+  vistas.forEach((b) => b.addEventListener("click", () => irParaVista(b)));
   mv.addEventListener("camera-change", (e) => {
     if (e.detail && e.detail.source === "user-interaction") marcarVista(null);
   });
 
-  document.getElementById("girar").addEventListener("change", (e) => {
-    mv.autoRotate = e.target.checked && !reduzir;
-    if (e.target.checked) marcarVista(null);
+  girar.addEventListener("change", () => {
+    pedidoVista++;
+    mv.autoRotate = girar.checked;
+    if (girar.checked) marcarVista(null);
+  });
+
+  // Entrada: começa girando e, 2 s depois de carregar, abre sozinho (a não ser que a pessoa já tenha escolhido)
+  let mexeu = false, vistaEscolhida = false;
+  [bFechado, bAberto].forEach((b) => b.addEventListener("click", () => { mexeu = true; }));
+  vistas.forEach((b) => b.addEventListener("click", () => { vistaEscolhida = true; }));
+  girar.addEventListener("change", () => { vistaEscolhida = true; });
+  girar.checked = false;
+  mv.addEventListener("load", () => {
+    if (!reduzir && !vistaEscolhida) { girar.checked = true; mv.autoRotate = true; marcarVista(null); }
+    setTimeout(() => { if (!mexeu) irPara(true); }, 2000);
+  }, { once: true });
+  // Alguns celulares (modo economia) só liberam o vídeo depois de um toque na tela
+  window.addEventListener("pointerup", () => {
+    if (telaTex && video.paused && bAberto.getAttribute("aria-pressed") === "true") {
+      video.play().then(() => { cancelAnimationFrame(telaQuadro); telaQuadro = requestAnimationFrame(loopTela); }).catch(() => {});
+    }
   });
 </script>
 
