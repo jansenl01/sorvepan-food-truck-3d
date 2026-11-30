@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">
+<style>body{margin:0}</style>
+<title>Food truck Sorvepan 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: bancada de oficina — o caminhão é o palco, os controles e a ficha técnica ficam ao lado */
+  :root {
+    --chao: #f1f2f5;
+    --placa: #ffffff;
+    --tinta: #15171b;
+    --apagado: #5c6270;
+    --linha: #dcdfe6;
+    --palco-a: #f7f8fa;
+    --palco-b: #e4e7ec;
+    --rosa: #ff76d2;
+    --rosa-tinta: #3b0b2c;
+    --texto: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    --dados: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --chao: #0f1114; --placa: #171a1f; --tinta: #eceef2; --apagado: #9aa1ad; --linha: #2a2e36;
+      --palco-a: #1c2026; --palco-b: #0f1114; --rosa: #ff76d2; --rosa-tinta: #2b0820; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --chao: #0f1114; --placa: #171a1f; --tinta: #eceef2; --apagado: #9aa1ad; --linha: #2a2e36;
+    --palco-a: #1c2026; --palco-b: #0f1114; --rosa: #ff76d2; --rosa-tinta: #2b0820; color-scheme: dark;
+  }
+
+  body { background: var(--chao); color: var(--tinta); font-family: var(--texto); font-size: 15px; line-height: 1.45; }
+  .pagina {
+    max-width: 1320px; margin: 0 auto;
+    padding-block: 20px 32px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 16px;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; }
+  .sobre { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagado); }
+  h1 { margin: 2px 0 0; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  .selo {
+    font-family: var(--dados); font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--linha); background: var(--placa); color: var(--apagado); white-space: nowrap;
+  }
+
+  .grade { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .grade { grid-template-columns: minmax(0, 1fr); } }
+
+  .palco {
+    position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--linha);
+    background: radial-gradient(120% 90% at 50% 35%, var(--palco-a), var(--palco-b));
+    height: min(76vh, 760px); min-height: 360px;
+  }
+  @media (max-width: 900px) { .palco { height: 62vh; } }
+  model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; }
+  model-viewer:focus-visible { outline: 2px solid var(--rosa); outline-offset: -2px; }
+  .barra { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: var(--rosa); transition: width .2s, opacity .4s; }
+  .barra.pronto { opacity: 0; }
+  .dica {
+    position: absolute; left: 12px; bottom: 12px; margin: 0; font-size: 12px; color: var(--apagado);
+    background: color-mix(in srgb, var(--placa) 82%, transparent); padding: 6px 10px; border-radius: 8px;
+    max-width: calc(100% - 24px);
+  }
+
+  .painel { display: grid; gap: 14px; background: var(--placa); border: 1px solid var(--linha); border-radius: 14px; padding: 16px; min-width: 0; }
+  .grupo { display: grid; gap: 8px; }
+  h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagado); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    font: inherit; font-size: 14px; color: var(--tinta); background: transparent; cursor: pointer;
+    border: 1px solid var(--linha); border-radius: 999px; padding: 6px 12px;
+  }
+  button:hover { border-color: var(--apagado); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--rosa); border-color: var(--rosa); color: var(--rosa-tinta); font-weight: 600; }
+  .alternar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .alternar button { border-radius: 10px; padding: 9px 12px; }
+  .giro { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .giro input { width: 16px; height: 16px; accent-color: var(--rosa); }
+
+  dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; font-size: 14px; }
+  dt { color: var(--apagado); }
+  dd { margin: 0; font-family: var(--dados); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+  .amostra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #ff76d2; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+  .nota { margin: 0; font-size: 13px; color: var(--apagado); border-top: 1px solid var(--linha); padding-top: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { .barra { transition: none; } }
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+
+</head><body>
+<div class="pagina">
+  <header>
+    <div>
+      <p class="sobre">Sorvepan · modelo 3D do food truck</p>
+      <h1>Food truck em 3D</h1>
+    </div>
+    <span class="selo">Lado das janelas aprovado · letreiro no teto</span>
+  </header>
+
+  <main class="grade">
+    <section class="palco" aria-label="Visualizador 3D">
+      <model-viewer id="mv" alt="Modelo 3D do food truck Sorvepan, com cabine branca, baú e rodas rosa"
+        camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="40deg 74deg auto" field-of-view="30deg"
+        min-camera-orbit="auto 12deg auto" max-camera-orbit="auto 96deg auto"
+        environment-image="neutral" tone-mapping="neutral" exposure="1.05"
+        shadow-intensity="1" shadow-softness="0.9" rotation-per-second="24deg" auto-rotate-delay="0">
+        <div class="barra" id="barra" slot="progress-bar"></div>
+      </model-viewer>
+      <p class="dica">Arraste para girar · role ou belisque para aproximar · dois dedos ou botão direito para mover</p>
+    </section>
+
+    <aside class="painel">
+      <div class="grupo">
+        <h2>Vista</h2>
+        <div class="chips" role="group" aria-label="Escolher vista">
+          <button type="button" id="v-34d" data-orbita="40deg 74deg auto" aria-pressed="true">3/4 dianteiro</button>
+          <button type="button" id="v-frente" data-orbita="0deg 82deg auto">Frente</button>
+          <button type="button" id="v-atend" data-orbita="90deg 84deg auto">Lado de atendimento</button>
+          <button type="button" id="v-34t" data-orbita="135deg 72deg auto">3/4 traseiro</button>
+          <button type="button" id="v-tras" data-orbita="180deg 82deg auto">Traseira</button>
+          <button type="button" id="v-pass" data-orbita="-90deg 84deg auto">Lado do passageiro</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Janelas e portas</h2>
+        <div class="alternar" role="group" aria-label="Estado das aberturas">
+          <button type="button" id="fechado" aria-pressed="true">Fechado</button>
+          <button type="button" id="aberto" aria-pressed="false">Aberto</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Escada</h2>
+        <div class="alternar" role="group" aria-label="Mostrar a escada">
+          <button type="button" id="escada-com" aria-pressed="true">Com escada</button>
+          <button type="button" id="escada-sem" aria-pressed="false">Sem escada</button>
+        </div>
+      </div>
+
+      <label class="giro" for="girar"><input type="checkbox" id="girar"> Girar 360° sozinho</label>
+
+      <div class="grupo">
+        <h2>Medidas</h2>
+        <dl>
+          <dt>Baú</dt><dd>435 × 194 × 194 cm</dd>
+          <dt>Base do baú ao chão</dt><dd>73 cm*</dd>
+          <dt>Largura da cabine</dt><dd>159 cm</dd>
+          <dt>Entre-eixos</dt><dd>329 cm</dd>
+          <dt>Pneu</dt><dd>64 cm · aro 16″</dd>
+          <dt>Rodas</dt><dd><span class="amostra" aria-hidden="true"></span>#FF76D2</dd>
+          <dt>Plataforma</dt><dd>410 × 95 cm · 71 cm</dd>
+          <dt>Painel de LED</dt><dd>50 × 100 cm*</dd>
+          <dt>Letreiro (estudo)</dt><dd>260 × 49 cm · 4 cm</dd>
+          <dt>Topo do letreiro</dt><dd>318 cm do chão</dd>
+          <dt>Degrau</dt><dd>30 cm · 36 cm do chão*</dd>
+        </dl>
+      </div>
+
+      <p class="nota">Medidas com * ainda serão confirmadas no caminhão.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+  const mv = document.getElementById("mv");
+  const barra = document.getElementById("barra");
+  const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const vistas = Array.from(document.querySelectorAll("[data-orbita]"));
+  const bFechado = document.getElementById("fechado");
+  const bAberto = document.getElementById("aberto");
+  let duracao = 0;
+  let quadro = null;
+
+  // Fonte do modelo: no link (servidor) lê o .glb; aberto com duplo clique (file://) lê o modelo embutido em modelo.js
+  if (location.protocol === "file:") {
+    const s = document.createElement("script");
+    s.src = "modelo.js";
+    s.onload = () => { mv.src = window.MODELO_GLB; };
+    s.onerror = () => mv.dispatchEvent(new CustomEvent("error", { detail: { type: "loadfailure" } }));
+    document.head.appendChild(s);
+  } else {
+    mv.src = "food_truck_sorvepan.glb";
+  }
+
+  mv.addEventListener("progress", (e) => {
+    barra.style.width = (e.detail.totalProgress * 100) + "%";
+    if (e.detail.totalProgress >= 1) barra.classList.add("pronto");
+  });
+
+  mv.addEventListener("error", (e) => {
+    console.log("ERRO_MODELO", JSON.stringify(e.detail && e.detail.type), String(e.detail && e.detail.sourceError));
+    barra.classList.add("pronto");
+    const aviso = document.createElement("p");
+    aviso.className = "dica";
+    aviso.style.top = "12px"; aviso.style.bottom = "auto";
+    aviso.textContent = "Não foi possível carregar o modelo 3D. Recarregue a página ou abra no Chrome ou no Safari.";
+    mv.parentElement.appendChild(aviso);
+  });
+
+  mv.addEventListener("load", () => {
+    console.log("MODELO_CARREGADO", (mv.availableAnimations || []).join(","));
+    const nomes = mv.availableAnimations || [];
+    if (nomes.length) {
+      mv.animationName = nomes.includes("Abrir") ? "Abrir" : nomes[0];
+    }
+  });
+
+  // A sombra do chão do model-viewer só se recalcula quando o modelo muda de tamanho (por isso as portas
+  // atualizavam e os toldos não). Mexer de leve na suavidade obriga a sombra a ser refeita a cada quadro.
+  let sombraAlterna = false;
+  function atualizarSombra() {
+    sombraAlterna = !sombraAlterna;
+    mv.shadowSoftness = sombraAlterna ? 0.9001 : 0.9;   // mudar a suavidade refaz o mapa da sombra
+  }
+
+  // Abre e fecha percorrendo a animação "Abrir" (balcão desce, toldos sobem, portas abrem)
+  function irPara(abrir) {
+    bFechado.setAttribute("aria-pressed", String(!abrir));
+    bAberto.setAttribute("aria-pressed", String(abrir));
+    painelVideo(abrir);
+    if (!mv.loaded || !mv.animationName) return;
+    if (!duracao) {
+      // a animação precisa tocar uma vez para aceitar posicionamento; fica parada e é conduzida quadro a quadro
+      mv.play();
+      mv.pause();
+      mv.currentTime = 0;
+      duracao = mv.duration;
+    }
+    cancelAnimationFrame(quadro);
+    const de = mv.currentTime;
+    const para = abrir ? duracao - 0.001 : 0;
+    if (reduzir) { mv.currentTime = para; atualizarSombra(); return; }
+    const ms = Math.max(1, Math.abs(para - de) * 1000);
+    const t0 = performance.now();
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / ms);
+      mv.currentTime = de + (para - de) * p;
+      atualizarSombra();
+      if (p < 1) quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+  }
+  bFechado.addEventListener("click", () => irPara(false));
+  bAberto.addEventListener("click", () => irPara(true));
+
+  // Escada: os materiais da escada têm o prefixo ESC_ no modelo; some e aparece com um fade leve
+  const bEscCom = document.getElementById("escada-com");
+  const bEscSem = document.getElementById("escada-sem");
+  let escAlvo = 1, escAtual = 1, escQuadro = null;
+  function materiaisEscada() {
+    return (mv.model && mv.model.materials || []).filter((m) => (m.name || "").indexOf("ESC_") === 0);
+  }
+  // alumínio (plataforma e degrau) faz o fade; as grades/estrutura só entram depois do alumínio cheio
+  // e saem antes dele, para não aparecerem através do alumínio semitransparente
+  function aplicarEscada(a) {
+    const alum = a, grade = a >= 0.999 ? 1 : 0;
+    materiaisEscada().forEach((m) => {
+      const ehAlum = (m.name || "").indexOf("Xadrez") >= 0;
+      const v = ehAlum ? alum : grade;
+      const pbr = m.pbrMetallicRoughness;
+      if (!m._corOriginal) { m._corOriginal = pbr.baseColorFactor.slice(); m._metal = pbr.metallicFactor; m._rug = pbr.roughnessFactor; }
+      m.setAlphaMode(v >= 0.999 ? "OPAQUE" : "BLEND");
+      const c = m._corOriginal;
+      pbr.setBaseColorFactor([c[0], c[1], c[2], v]);
+      // o reflexo do metal ignora a transparência: o brilho metálico entra junto com o fade
+      pbr.setMetallicFactor(m._metal * v);
+      pbr.setRoughnessFactor(1 - (1 - m._rug) * v);
+    });
+  }
+  function aplicarEscadaAntigo(a) {
+    materiaisEscada().forEach((m) => {
+      const pbr = m.pbrMetallicRoughness;
+      if (!m._corOriginal) m._corOriginal = pbr.baseColorFactor.slice();
+      m.setAlphaMode(a >= 0.999 ? "OPAQUE" : "BLEND");
+      const c = m._corOriginal;
+      pbr.setBaseColorFactor([c[0], c[1], c[2], a]);
+    });
+  }
+  // A transparência não tira a sombra: no fim do fade a escada é desligada de verdade (some da cena e da sombra)
+  function cena3d() {
+    const sym = Object.getOwnPropertySymbols(mv).find((s) => s.description === "scene");
+    return sym ? mv[sym] : null;
+  }
+  function escadaNaCena(visivel) {
+    const cena = cena3d(); if (!cena) return;
+    cena.traverse((o) => { if (o.name && o.name.indexOf("Escada_") === 0) o.visible = visivel; });
+    atualizarSombra();
+  }
+  function escada(mostrar) {
+    bEscCom.setAttribute("aria-pressed", String(mostrar));
+    bEscSem.setAttribute("aria-pressed", String(!mostrar));
+    escAlvo = mostrar ? 1 : 0;
+    if (!mv.loaded) return;
+    cancelAnimationFrame(escQuadro);
+    if (mostrar) escadaNaCena(true);
+    if (reduzir) { escAtual = escAlvo; aplicarEscada(escAtual); if (!mostrar) escadaNaCena(false); return; }
+    const de = escAtual, t0 = performance.now(), ms = 450;
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / ms);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // suave no começo e no fim
+      escAtual = de + (escAlvo - de) * e;
+      aplicarEscada(escAtual);
+      atualizarSombra();
+      if (p < 1) escQuadro = requestAnimationFrame(passo);
+      else if (!mostrar) escadaNaCena(false);
+    };
+    escQuadro = requestAnimationFrame(passo);
+  }
+  bEscCom.addEventListener("click", () => escada(true));
+  bEscSem.addEventListener("click", () => escada(false));
+  mv.addEventListener("load", () => { if (escAlvo !== 1) { escAtual = escAlvo; aplicarEscada(escAtual); } });
+
+  // Painel de LED da porta traseira: o vídeo do Pan roda na tela quando o caminhão abre e para quando fecha.
+  // O vídeo é desenhado num canvas que vira a textura (e o brilho) do material Painel_LED_Tela.
+  // dois vídeos em sequência: o Pan desfilando e, em seguida, o Pan que surge pulando e serve; depois volta ao primeiro
+  function novoVideo() { const v = document.createElement("video"); v.muted = true; v.loop = false; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; return v; }
+  const videos = [novoVideo(), novoVideo(), novoVideo()];   // desfile → surge e serve → sai com o prato
+  let atual = 0;
+  let video = videos[0];
+  if (location.protocol === "file:") {
+    // aberto do computador: vídeos embutidos (o navegador bloqueia vídeo de arquivo local dentro do 3D)
+    [["painel.js", "PAINEL_MP4", 0], ["painel2.js", "PAINEL2_MP4", 1], ["painel3.js", "PAINEL3_MP4", 2]].forEach(([arq, nome, i]) => {
+      const sv = document.createElement("script"); sv.src = arq;
+      sv.onload = () => { videos[i].src = window[nome]; videos[i].load(); };
+      document.head.appendChild(sv);
+    });
+  } else { videos[0].src = "painel.mp4"; videos[1].src = "painel2.mp4"; videos[2].src = "painel3.mp4"; }
+  videos.forEach((v, i) => v.addEventListener("ended", () => {
+    if (v !== video) return;
+    atual = (i + 1) % videos.length; video = videos[atual];
+    video.currentTime = 0;
+    video.play().then(() => { cancelAnimationFrame(telaQuadro); telaQuadro = requestAnimationFrame(loopTela); }).catch(() => {});
+  }));
+  let telaTex = null, telaCanvas = null, telaCtx = null, telaQuadro = null;
+  function desenharTela() {
+    if (!telaTex || video.readyState < 2) return;
+    telaCtx.drawImage(video, 0, 0, telaCanvas.width, telaCanvas.height);
+    telaTex.source.update();
+  }
+  function loopTela() { desenharTela(); if (!video.paused) telaQuadro = requestAnimationFrame(loopTela); }
+  async function prepararTela() {
+    const mat = (mv.model && mv.model.materials || []).find((m) => m.name === "Painel_LED_Tela");
+    if (!mat || !mv.createCanvasTexture) { console.log("TELA: sem material ou sem canvas texture"); return; }
+    telaTex = mv.createCanvasTexture();
+    telaCanvas = telaTex.source.element; telaCanvas.width = 720; telaCanvas.height = 1440;
+    telaCtx = telaCanvas.getContext("2d");
+    mat.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, 1]);
+    mat.pbrMetallicRoughness.baseColorTexture.setTexture(telaTex);
+    mat.emissiveTexture.setTexture(telaTex);
+    mat.setEmissiveFactor([1, 1, 1]);
+    const primeiro = () => { video.currentTime = 0; };
+    video.addEventListener("seeked", desenharTela);
+    video.addEventListener("loadeddata", desenharTela);
+    video.addEventListener("canplay", desenharTela);
+    desenharTela();
+    if (video.readyState >= 1) primeiro(); else video.addEventListener("loadedmetadata", primeiro, { once: true });
+    console.log("TELA: pronta");
+  }
+  function painelVideo(abrir) {
+    if (!telaTex) return;
+    cancelAnimationFrame(telaQuadro);
+    videos.forEach((v) => { v.pause(); v.currentTime = 0; }); atual = 0; video = videos[0];
+    if (abrir) { video.currentTime = 0; video.play().then(() => { telaQuadro = requestAnimationFrame(loopTela); }).catch((e) => console.log("TELA play", e)); }
+    else { desenharTela(); }
+  }
+  mv.addEventListener("load", prepararTela);
+
+  function marcarVista(botao) {
+    vistas.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+  }
+  vistas.forEach((b) => b.addEventListener("click", () => {
+    mv.cameraTarget = "auto auto auto";
+    mv.cameraOrbit = b.dataset.orbita;
+    mv.fieldOfView = "30deg";
+    marcarVista(b);
+  }));
+  mv.addEventListener("camera-change", (e) => {
+    if (e.detail && e.detail.source === "user-interaction") marcarVista(null);
+  });
+
+  document.getElementById("girar").addEventListener("change", (e) => {
+    mv.autoRotate = e.target.checked && !reduzir;
+    if (e.target.checked) marcarVista(null);
+  });
+</script>
+
+</body></html>
