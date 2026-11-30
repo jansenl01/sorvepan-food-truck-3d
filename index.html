@@ -123,7 +123,7 @@
 
   <main class="grade">
     <section class="palco" aria-label="Visualizador 3D">
-      <model-viewer id="mv" alt="Modelo 3D do food truck Sorvepan, com cabine branca, baú e rodas rosa"
+      <model-viewer id="mv" loading="eager" alt="Modelo 3D do food truck Sorvepan, com cabine branca, baú e rodas rosa"
         camera-controls touch-action="pan-y" interaction-prompt="none"
         camera-orbit="40deg 74deg auto" field-of-view="30deg"
         min-camera-orbit="auto 12deg auto" max-camera-orbit="auto 96deg auto"
@@ -371,6 +371,12 @@
     else { desenharTela(); }
   }
   mv.addEventListener("load", prepararTela);
+  // Se tocaram em "Aberto" ou "Com" escada durante o carregamento, aplica assim que o modelo chega
+  mv.addEventListener("load", async () => {
+    if (escAlvo === 1) escada(true);
+    await mv.updateComplete;
+    if (bAberto.getAttribute("aria-pressed") === "true") irPara(true);
+  });
 
   function marcarVista(botao) {
     vistas.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
