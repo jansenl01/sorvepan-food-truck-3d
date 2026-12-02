@@ -48,6 +48,10 @@
   }
 
   .grade { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  .coluna { display: grid; gap: 12px; min-width: 0; }
+  .vistas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .vistas button { padding: 8px 16px; }
+  @media (min-width: 901px) { .painel { position: sticky; top: 16px; } }
   @media (max-width: 900px) { .grade { grid-template-columns: minmax(0, 1fr); } }
 
   .palco {
@@ -85,7 +89,7 @@
   dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; font-size: 14px; }
   dt { color: var(--apagado); }
   dd { margin: 0; font-family: var(--dados); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
-  .amostra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #ff76d2; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+  .amostra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #cfd2d8; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
   .nota { margin: 0; font-size: 13px; color: var(--apagado); border-top: 1px solid var(--linha); padding-top: 12px; }
 
 
@@ -97,8 +101,12 @@
     .palco { height: 58vh; height: 58svh; min-height: 300px; }
     .dica { left: 8px; bottom: 8px; padding: 4px 8px; font-size: 11px; max-width: calc(100% - 32px); }
     .painel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 10px; padding: 12px; }
-    .painel > * { grid-column: 1 / -1; order: 1; }
-    .painel > .grupo:has(.alternar) { grid-column: auto; order: 0; align-content: start; }
+    .coluna { display: contents; }
+    .palco { order: 0; }
+    .painel { order: 1; }
+    .vistas { order: 2; gap: 6px; }
+    .vistas button { padding: 6px 10px; }
+    .painel > .giro { grid-column: 1 / -1; }
     .grupo { gap: 6px; }
     h2 { font-size: 11px; letter-spacing: 0.04em; }
     button { font-size: 13px; padding: 6px 10px; min-height: 36px; }
@@ -118,35 +126,53 @@
       <p class="sobre">Sorvepan · modelo 3D do food truck</p>
       <h1>Food truck em 3D</h1>
     </div>
-    <span class="selo">Lado das janelas aprovado · letreiro no teto</span>
   </header>
 
   <main class="grade">
+    <div class="coluna">
     <section class="palco" aria-label="Visualizador 3D">
-      <model-viewer id="mv" loading="eager" alt="Modelo 3D do food truck Sorvepan, com cabine branca, baú e rodas rosa"
+      <model-viewer id="mv" loading="eager" alt="Modelo 3D do food truck Sorvepan, com cabine branca, baú e rodas prata"
         camera-controls touch-action="pan-y" interaction-prompt="none"
-        camera-orbit="40deg 74deg auto" field-of-view="30deg"
-        min-camera-orbit="auto 12deg auto" max-camera-orbit="auto 96deg auto"
+        camera-orbit="40deg 74deg 9m" camera-target="0.15m 1.35m -1.45m" field-of-view="30deg"
+        min-camera-orbit="auto 12deg 2.5m" max-camera-orbit="auto 96deg 300%"
         environment-image="neutral" tone-mapping="neutral" exposure="1.05"
         shadow-intensity="1" shadow-softness="0.9" rotation-per-second="-24deg" auto-rotate-delay="0">
         <div class="barra" id="barra" slot="progress-bar"></div>
       </model-viewer>
-      <p class="dica">Arraste para girar · role ou belisque para aproximar · dois dedos ou botão direito para mover</p>
+      <style>
+  .ambiente { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; z-index: 2; }
+  .ambiente button { background: color-mix(in srgb, var(--placa) 82%, transparent); backdrop-filter: blur(6px); padding: 7px 12px; font-size: 13px; }
+  .palco::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(90% 75% at 50% 62%, #151821 0%, #0b0d12 46%, #05060a 100%); opacity: 0; transition: opacity .7s ease; }
+  .palco.noite::before { opacity: 1; }
+  .palco model-viewer { position: relative; z-index: 1; }
+  .palco .dica { z-index: 2; }
+  .palco.noite::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(60% 18% at 50% 74%, rgba(255,255,255,.07), transparent 70%); }
+  .recolher { margin-top: 2px; border-radius: 10px; padding: 9px 12px; width: 100%; }
+  button.recolher[aria-pressed="true"] { background: transparent; border-color: var(--linha); color: var(--tinta); font-weight: 400; }
+  .toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); background: var(--tinta); color: var(--placa); padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 3; max-width: calc(100% - 200px); text-align: center; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+</style>
+<div class="ambiente" role="group" aria-label="Ambiente">
+  <button type="button" id="btn-led" aria-pressed="false">&#9728; LEDs</button>
+</div>
+<p class="dica">Arraste para girar · role ou belisque para aproximar · dois dedos ou botão direito para mover</p>
     </section>
-
-    <aside class="painel">
-      <div class="grupo">
-        <h2>Vista</h2>
-        <div class="chips" role="group" aria-label="Escolher vista">
+    <div class="vistas" role="group" aria-label="Escolher vista">
           <button type="button" id="v-34d" data-orbita="40deg 74deg auto" aria-pressed="true">3/4 dianteiro</button>
           <button type="button" id="v-frente" data-orbita="0deg 82deg auto">Frente</button>
           <button type="button" id="v-atend" data-orbita="90deg 84deg auto">Lado de atendimento</button>
           <button type="button" id="v-34t" data-orbita="135deg 72deg auto">3/4 traseiro</button>
           <button type="button" id="v-tras" data-orbita="180deg 82deg auto">Traseira</button>
           <button type="button" id="v-pass" data-orbita="-90deg 84deg auto">Lado do passageiro</button>
-        </div>
-      </div>
+    </div>
+    </div>
 
+    <aside class="painel">
+      <div class="grupo">
+        <h2>Escada</h2>
+        <button type="button" class="recolher" id="escada-rec" aria-pressed="true">Baixar escada</button>
+      </div>
       <div class="grupo">
         <h2>Janelas e portas</h2>
         <div class="alternar" role="group" aria-label="Estado das aberturas">
@@ -155,11 +181,28 @@
         </div>
       </div>
 
+
       <div class="grupo">
-        <h2>Escada</h2>
-        <div class="alternar" role="group" aria-label="Mostrar a escada">
-          <button type="button" id="escada-sem" aria-pressed="true" aria-label="Sem escada">Sem<span class="so-pc"> escada</span></button>
-          <button type="button" id="escada-com" aria-pressed="false" aria-label="Com escada">Com<span class="so-pc"> escada</span></button>
+        <h2>Letreiro</h2>
+        <div class="alternar" role="group" aria-label="Posição do letreiro">
+          <button type="button" id="letreiro-dei" aria-pressed="true">Deitado</button>
+          <button type="button" id="letreiro-pe" aria-pressed="false">Em pé</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Bandeiras</h2>
+        <div class="alternar" role="group" aria-label="Estado das bandeiras">
+          <button type="button" id="bandeiras-dei" aria-pressed="true">Recolhidas</button>
+          <button type="button" id="bandeiras-pe" aria-pressed="false">Abertas</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Toldo</h2>
+        <div class="alternar" role="group" aria-label="Estado do toldo">
+          <button type="button" id="toldo-rec" aria-pressed="true">Recolhido</button>
+          <button type="button" id="toldo-ab" aria-pressed="false">Aberto</button>
         </div>
       </div>
 
@@ -215,28 +258,41 @@
   // A sombra do chão do model-viewer só se recalcula quando o modelo muda de tamanho (por isso as portas
   // atualizavam e os toldos não). Mexer de leve na suavidade obriga a sombra a ser refeita a cada quadro.
   let sombraAlterna = false;
-  function atualizarSombra() {
+  let sombraT = 0, sombraPend = null;
+  function refazerSombra() {
     sombraAlterna = !sombraAlterna;
     mv.shadowSoftness = sombraAlterna ? 0.9001 : 0.9;   // mudar a suavidade refaz o mapa da sombra
   }
+  // refazer o mapa de sombra custa caro: no máximo ~25 vezes por segundo, e sempre com um último refresh no fim do movimento
+  function atualizarSombra() {
+    const t = performance.now();
+    if (t - sombraT >= 40) { sombraT = t; clearTimeout(sombraPend); sombraPend = null; refazerSombra(); }
+    else if (!sombraPend) sombraPend = setTimeout(() => { sombraPend = null; sombraT = performance.now(); refazerSombra(); }, 40 - (t - sombraT));
+  }
 
   // Abre e fecha percorrendo a animação "Abrir" (balcão desce, toldos sobem, portas abrem)
+  let abertoAlvo = false;
   function irPara(abrir) {
-    bFechado.setAttribute("aria-pressed", String(!abrir));
-    bAberto.setAttribute("aria-pressed", String(abrir));
-    painelVideo(abrir);
-    if (!mv.loaded || !mv.animationName) return;
-    if (!duracao) {
+    // a escada recolhida fica rente ao baú, cobrindo as janelas: primeiro ela baixa, depois abrem
+    if (abrir && escOcupa()) { avisar("Baixe a escada para abrir as janelas e portas."); atualizarTravas(); return; }
+    if (!mv.loaded || !mv.animationName) { avisar("O modelo ainda está carregando."); return; }
+    if (!(duracao > 0)) {
       // a animação precisa tocar uma vez para aceitar posicionamento; fica parada e é conduzida quadro a quadro
       mv.play();
       mv.pause();
       mv.currentTime = 0;
       duracao = mv.duration;
+      if (!(duracao > 0)) { duracao = 0; avisar("Aguarde o modelo terminar de carregar."); return; }
     }
+    abertoAlvo = abrir;
+    bFechado.setAttribute("aria-pressed", String(!abrir));
+    bAberto.setAttribute("aria-pressed", String(abrir));
+    painelVideo(abrir);
+    atualizarTravas();
     cancelAnimationFrame(quadro);
     const de = mv.currentTime;
     const para = abrir ? duracao - 0.001 : 0;
-    if (reduzir) { mv.currentTime = para; atualizarSombra(); return; }
+    if (reduzir) { mv.currentTime = para; atualizarSombra(); atualizarTravas(); return; }
     const ms = Math.max(1, Math.abs(para - de) * 1000);
     const t0 = performance.now();
     const passo = (t) => {
@@ -244,6 +300,7 @@
       mv.currentTime = de + (para - de) * p;
       atualizarSombra();
       if (p < 1) quadro = requestAnimationFrame(passo);
+      else { atualizarSombra(); atualizarTravas(); }
     };
     quadro = requestAnimationFrame(passo);
   }
@@ -251,9 +308,7 @@
   bAberto.addEventListener("click", () => irPara(true));
 
   // Escada: os materiais da escada têm o prefixo ESC_ no modelo; some e aparece com um fade leve
-  const bEscCom = document.getElementById("escada-com");
-  const bEscSem = document.getElementById("escada-sem");
-  let escAlvo = 0, escAtual = 0, escQuadro = null;
+  let escAlvo = 1, escAtual = 1, escQuadro = null;   // a escada sempre existe: só baixa e recolhe
   function materiaisEscada() {
     return (mv.model && mv.model.materials || []).filter((m) => (m.name || "").indexOf("ESC_") === 0);
   }
@@ -284,9 +339,11 @@
     });
   }
   // A transparência não tira a sombra: no fim do fade a escada é desligada de verdade (some da cena e da sombra)
+  let _cena = null;
   function cena3d() {
+    if (_cena) return _cena;
     const sym = Object.getOwnPropertySymbols(mv).find((s) => s.description === "scene");
-    return sym ? mv[sym] : null;
+    return (_cena = sym ? mv[sym] : null);
   }
   function escadaNaCena(visivel) {
     const cena = cena3d(); if (!cena) return;
@@ -294,8 +351,7 @@
     atualizarSombra();
   }
   function escada(mostrar) {
-    bEscCom.setAttribute("aria-pressed", String(mostrar));
-    bEscSem.setAttribute("aria-pressed", String(!mostrar));
+    if (mostrar && recAlvo === 1 && !portasFechadas()) { avisar("Feche as janelas e portas para mostrar a escada recolhida."); atualizarTravas(); return; }
     escAlvo = mostrar ? 1 : 0;
     if (!mv.loaded) return;
     cancelAnimationFrame(escQuadro);
@@ -313,9 +369,333 @@
     };
     escQuadro = requestAnimationFrame(passo);
   }
-  bEscCom.addEventListener("click", () => escada(true));
-  bEscSem.addEventListener("click", () => escada(false));
+  // Toldo retrátil: o botão desenrola e recolhe o tecido mexendo direto nos nós do modelo.
+  // O rabinho (volante) cai desenrolando e balança como um pêndulo preso à barra (física simples).
+  const bToldoRec = document.getElementById("toldo-rec");
+  const bToldoAb = document.getElementById("toldo-ab");
+  const TOLDO = { proj: 1.30, ini: [-0.0188232, 0.0138090], pitch: 7 * Math.PI / 180 };
+  const PEND = { g: 9.81, le: 0.15, amort: 2.6, ganho: 0.3, max: 0.5 };
+  let tAlvo = 0, tU = 0, tQ = 0, tTh = 0, tW = 0, tQuadro = null;
+  let fase = null;   // { t0, deU, alvoU, atrasoU, durU, deQ, alvoQ, atrasoQ, durQ }
+  let _nosT = null;
+  function nosToldo() {
+    if (_nosT) return _nosT;
+    const cena = cena3d(); if (!cena) return null;
+    const n = {};
+    cena.traverse((o) => { if (/^Toldo_(Pano|Bracos|Frente|Volante)$/.test(o.name || "")) n[o.name.slice(6)] = o; });
+    return (_nosT = n.Pano && n.Frente ? n : null);
+  }
+  function aplicarToldo(u, q, th) {
+    const n = nosToldo(); if (!n) return;
+    const e = 0.001 + 0.999 * u;
+    n.Pano.scale.x = e; if (n.Bracos) n.Bracos.scale.x = e;
+    n.Frente.position.x = TOLDO.ini[0] + (TOLDO.proj - TOLDO.ini[0]) * u;
+    n.Frente.position.y = TOLDO.ini[1] * (1 - u);
+    if (n.Volante) { const s = 0.001 + 0.999 * q; n.Volante.scale.set(s, s, 1); n.Volante.rotation.z = th || 0; }
+  }
+  const suave = (p) => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const prog = (tt, atraso, dur) => Math.min(1, Math.max(0, (tt - atraso) / dur));
+  // posição da barra (m, na horizontal do mundo) e do desenrolar do volante em função do tempo da fase
+  function estadoU(tt) { return fase.deU + (fase.alvoU - fase.deU) * suave(prog(tt, fase.atrasoU, fase.durU)); }
+  function estadoQ(tt) {
+    const p = prog(tt, fase.atrasoQ, fase.durQ);
+    // abrir: o tecido cai acelerando (gravidade); fechar: sobe rápido, saindo devagar
+    const e = fase.alvoQ > fase.deQ ? p * p : 1 - (1 - p) * (1 - p);
+    return fase.deQ + (fase.alvoQ - fase.deQ) * e;
+  }
+  const xBarra = (u) => (TOLDO.ini[0] + (TOLDO.proj - TOLDO.ini[0]) * u) * Math.cos(TOLDO.pitch);
+  function toldo(abrir) {
+    bToldoRec.setAttribute("aria-pressed", String(!abrir));
+    bToldoAb.setAttribute("aria-pressed", String(abrir));
+    tAlvo = abrir ? 1 : 0;
+    if (!mv.loaded) return;
+    cancelAnimationFrame(tQuadro);
+    if (reduzir) { tU = tQ = tAlvo; tTh = tW = 0; aplicarToldo(tU, tQ, 0); atualizarSombra(); return; }
+    fase = abrir
+      ? { t0: performance.now(), deU: tU, alvoU: 1, atrasoU: 0, durU: 1.1, deQ: tQ, alvoQ: 1, atrasoQ: 0.75, durQ: 0.55 }
+      : { t0: performance.now(), deU: tU, alvoU: 0, atrasoU: 0.3, durU: 1.0, deQ: tQ, alvoQ: 0, atrasoQ: 0, durQ: 0.4 };
+    let ult = fase.t0;
+    const passo = (t) => {
+      const fim = (t - fase.t0) / 1000;
+      let tt = (ult - fase.t0) / 1000;
+      const h = 1 / 240;
+      // integra o pêndulo em passos fixos; a aceleração da barra empurra o rabinho para trás e ele balança
+      while (tt < fim) {
+        tt += h;
+        const ax = (xBarra(estadoU(tt + h)) - 2 * xBarra(estadoU(tt)) + xBarra(estadoU(tt - h))) / (h * h);
+        const acel = -(PEND.g / PEND.le) * Math.sin(tTh) - PEND.amort * tW - PEND.ganho * (ax / PEND.le) * Math.cos(tTh);
+        tW += acel * h; tTh += tW * h;
+        if (tTh > PEND.max) { tTh = PEND.max; tW = Math.min(0, tW); }
+        if (tTh < -PEND.max) { tTh = -PEND.max; tW = Math.max(0, tW); }
+      }
+      ult = t;
+      tU = estadoU(fim); tQ = estadoQ(fim);
+      if (!fase.caiu && fase.alvoQ === 1 && tQ >= 0.999) { fase.caiu = true; tW = 1.7; }   // o tecido chega ao fim da queda e dá um tranco
+      aplicarToldo(tU, tQ, tQ > 0.02 ? tTh : 0); atualizarSombra();
+      const movendo = fim < Math.max(fase.atrasoU + fase.durU, fase.atrasoQ + fase.durQ);
+      const balancando = Math.abs(tTh) > 0.002 || Math.abs(tW) > 0.02;
+      if (movendo || (balancando && tQ > 0.02)) tQuadro = requestAnimationFrame(passo);
+      else { tTh = tW = 0; aplicarToldo(tU, tQ, 0); atualizarSombra(); }
+    };
+    tQuadro = requestAnimationFrame(passo);
+  }
+  bToldoRec.addEventListener("click", () => toldo(false));
+  bToldoAb.addEventListener("click", () => toldo(true));
+
   mv.addEventListener("load", () => { if (escAlvo !== 1) { escAtual = escAlvo; aplicarEscada(escAtual); escadaNaCena(false); } });
+
+  // Escada recolhida: o conjunto inteiro (nó Escada_Pivo) gira em torno da borda da plataforma e sobe até encostar no baú,
+  // cobrindo a área da arte e das janelas, como no caminhão de verdade com a escada guardada.
+  const bEscRec = document.getElementById("escada-rec");
+  let recAlvo = 1, recAtual = 1, recQuadro = null;   // começa recolhida, rente ao baú
+  const _nosE = {};
+  function pivoEscada() { const c = cena3d(); return c ? c.getObjectByName("Escada_Pivo") : null; }
+  function suaveRec(p) { p = Math.max(0, Math.min(1, p)); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  // Mesma linha do tempo nos dois sentidos (testada contra colisões): ao baixar, a plataforma desce, o espelho da plataforma e o degrau se abrem, depois o
+  // espelho do degrau e por último as pernas; ao recolher é exatamente o inverso, então nenhuma peça passa por dentro de outra.
+  var platRaise = 1;
+  function suaveT(p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }
+  function saltoFim(p, c1) { p = Math.max(0, Math.min(1, p)); const c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+  function aplicarRec(a) {
+    const c = cena3d(); if (!c) return;
+    const g = (n) => (_nosE[n] || (_nosE[n] = c.getObjectByName(n)));
+    const esp = g("Escada_PivoEspelho"), deg = g("Escada_PivoDegrau"), ris = g("Escada_PivoRiser"), per = g("Escada_PivoPernas"), pla = g("Escada_Pivo");
+    const m = Math.PI / 2, u = 1 - a;
+    // no sentido de baixar o assentamento tem um leve quique; ao recolher o movimento é liso
+    const ease = (p) => (recAlvo === 0 ? saltoFim(p, 0.8) : suaveT(p));
+    const pr = 1 - ease(u / 0.4), fr = 1 - ease((u - 0.42) / 0.2), fe = 1 - ease((u - 0.64) / 0.14), fp = 1 - ease((u - 0.8) / 0.2);
+    platRaise = Math.max(0, Math.min(1, pr));
+    if (esp) esp.rotation.z = m * fe;
+    if (per) per.rotation.z = -m * fp;
+    if (ris) ris.rotation.z = -m * fr;
+    if (deg) deg.rotation.z = -m * fr;
+    if (pla) pla.rotation.z = m * pr;
+    if (typeof ledNivel !== "undefined") aplicarAmbiente();
+  }
+  function recolherEscada(rec) {
+    if (rec && !portasFechadas()) { avisar("Feche as janelas e portas para recolher a escada."); atualizarTravas(); return; }
+    recAlvo = rec ? 1 : 0;
+    bEscRec.setAttribute("aria-pressed", String(rec));
+    bEscRec.textContent = rec ? "Baixar escada" : "Recolher escada";
+    if (rec && escAlvo !== 1) escada(true);
+    atualizarLeds(); atualizarTravas();
+    if (!mv.loaded) return;
+    cancelAnimationFrame(recQuadro);
+    if (reduzir) { recAtual = recAlvo; aplicarRec(recAtual); atualizarSombra(); atualizarTravas(); return; }
+    const de = recAtual, t0 = performance.now(), ms = 4200;
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / ms);
+      recAtual = de + (recAlvo - de) * p;
+      aplicarRec(recAtual); atualizarSombra();
+      if (p < 1) recQuadro = requestAnimationFrame(passo);
+      else atualizarTravas();
+    };
+    recQuadro = requestAnimationFrame(passo);
+  }
+  bEscRec.addEventListener("click", () => recolherEscada(recAlvo === 0));
+
+  // Ambiente: o botão LEDs acende as fitas (caminhão, escada e letreiro) e já passa o estúdio para a noite
+  const bLed = document.getElementById("btn-led");
+  const palco = document.querySelector(".palco");
+  let ledLigado = false, ledQuadro = null, ledNivel = 0;
+  let sinalAlvo = 0, sinalAtual = 0, sinalQuadro = null, _sinVis = false;   // letreiro: 0 = deitado sobre o teto, 1 = em pé
+  function matPorNome(n) { return ((mv.model && mv.model.materials) || []).find((m) => m.name === n); }
+  function mistura(a, b, t) { return a + (b - a) * t; }
+  // com os LEDs ligados o ambiente escurece junto (senão a luz some no fundo claro)
+  function escuro() { return ledNivel; }
+  function atualizarFundo() { palco.classList.toggle("noite", ledLigado); }
+    // Piso de estúdio: o quadrado do modelo é ampliado (sem alterar o enquadramento da câmera) e fica logo abaixo do plano de sombra
+  function corCss(v) {
+    try {
+      const t = getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#cccccc";
+      const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d");
+      x.fillStyle = t; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
+      return [d[0] / 255, d[1] / 255, d[2] / 255];
+    } catch (e) { return [0.8, 0.8, 0.82]; }
+  }
+  const aLin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  function prepararChao() {
+    const cena = cena3d(); if (!cena) return;
+    cena.traverse((o) => {
+      if (o.name === "Chao_Estudio") { o.scale.set(7, 1, 7); o.position.y = -0.002; o.traverse((m) => { m.renderOrder = -5; }); }
+      if (o.name === "Chao_Sombra" || o.name === "Chao_SombraEsc") o.traverse((m) => { m.renderOrder = 1; });
+      if (o.name === "Led_Poca_Truck" || o.name === "LedEsc_Poca" || o.name === "Led_Halo_Letreiro" || o.name === "Led_Halo_Teto" || o.name.indexOf("Led_Cozinha_Brilho") === 0) o.traverse((m) => { m.renderOrder = 5; });
+    });
+    aplicarAmbiente();
+  }
+  function aplicarChao() {
+    const sm = matPorNome("Chao_Sombra"); if (sm) sm.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, mistura(1, 0.85, escuro())]);
+    const se = matPorNome("Chao_SombraEsc");
+    if (se) se.pbrMetallicRoughness.setBaseColorFactor([0, 0, 0, Math.max(0, Math.min(1, escAtual)) * (1 - platRaise) * mistura(1, 0.85, escuro())]);
+    const m = matPorNome("Chao_Estudio"); if (!m) return;
+    const dia = corCss("--palco-b"), noiteC = [0.11, 0.12, 0.15];
+    const c = [0, 1, 2].map((i) => aLin(mistura(dia[i], noiteC[i], escuro())) / 1.05);
+    m.setEmissiveFactor(c);
+    const alb = mistura(0.03, 0.16, Math.max(escuro(), ledNivel));
+    m.pbrMetallicRoughness.setBaseColorFactor([alb, alb, alb * 1.03, 1]);
+  }
+  function aplicarAmbiente() {
+    const cena = cena3d();
+    try {
+      mv.exposure = mistura(1.05, 1.2, escuro());
+      mv.environmentIntensity = mistura(1, 0.16, escuro());
+      mv.shadowIntensity = 0.6;
+      const face = matPorNome("Letreiro_Face_Degrade");
+      if (face) { const e = 0.9 * ledNivel * sinalAtual; face.setEmissiveFactor([e, e, e]); }
+      const fita = matPorNome("Led_Fita");
+      if (fita) fita.setEmissiveFactor([1 * ledNivel, 0.68 * ledNivel, 0.36 * ledNivel]);
+      const fitaL = matPorNome("Led_Letreiro_Fita");   // contorno do letreiro: só acende com ele em pé
+      if (fitaL) fitaL.setEmissiveFactor([1 * ledNivel * sinalAtual, 0.68 * ledNivel * sinalAtual, 0.36 * ledNivel * sinalAtual]);
+      // poças de luz no chão (irradiância calculada no modelo): mais visíveis à noite
+      const escOk = Math.max(0, Math.min(1, escAtual)) * (1 - platRaise);
+      const forca = ledNivel * mistura(0.35, 0.8, escuro());
+      const pt = matPorNome("Led_Poca_Truck"), pe = matPorNome("Led_Poca_Escada");
+      if (pt) { pt.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, forca]); pt.setEmissiveFactor([0.8 * forca, 0.8 * forca, 0.8 * forca]); }
+      if (pe) { const f = forca * escOk; pe.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, f]); pe.setEmissiveFactor([0.8 * f, 0.8 * f, 0.8 * f]); }
+      // cozinha: brilho das 2 fitas no teto e no tampo do balcão
+      ["Led_Cozinha_Brilho", "Led_Cozinha_Brilho_Balcao"].forEach((nm, k) => {
+        const mc = matPorNome(nm); if (!mc) return;
+        const f = ledNivel * (k ? 0.75 : 1);
+        mc.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, f]); mc.setEmissiveFactor([f, f, f]);
+      });
+      // contorno de LED do letreiro: halo atrás das letras e lavagem de luz no teto
+      const fh = ledNivel * mistura(0.6, 1, escuro()) * sinalAtual;
+      ["Led_Halo_Letreiro", "Led_Halo_Teto"].forEach((nm) => {
+        const mh = matPorNome(nm); if (!mh) return;
+        mh.pbrMetallicRoughness.setBaseColorFactor([1, 1, 1, fh]); mh.setEmissiveFactor([0.9 * fh, 0.9 * fh, 0.9 * fh]);
+      });
+    aplicarChao();
+    } catch (e) { console.warn("ambiente", e); }
+  }
+  const LED_CD = 2.2;   // intensidade de cada spot (candelas)
+  function atualizarLeds() {
+    const cena = cena3d(); if (!cena) return;
+    const escOk = escAlvo === 1 && recAlvo === 0;
+    cena.traverse((o) => {
+      if (!o.name) return;
+      if (o.name.indexOf("LedEsc_") === 0) o.visible = ledLigado && escOk;
+      else if (o.name === "Led_Letreiro_Contorno" || o.name === "Led_Halo_Letreiro" || o.name === "Led_Halo_Teto") o.visible = ledLigado && sinalAtual > 0.02;
+      else if (o.name.indexOf("Led_") === 0) o.visible = ledLigado;
+    });
+    atualizarSombra();
+  }
+  function animarAmbiente() {
+    cancelAnimationFrame(ledQuadro);
+    const alvoL = ledLigado ? 1 : 0;
+    const passo = () => {
+      ledNivel += Math.sign(alvoL - ledNivel) * Math.min(Math.abs(alvoL - ledNivel), reduzir ? 1 : 0.06);
+      aplicarAmbiente();
+      if (ledNivel !== alvoL) ledQuadro = requestAnimationFrame(passo);
+    };
+    passo();
+  }
+  bLed.addEventListener("click", () => {
+    ledLigado = !ledLigado; bLed.setAttribute("aria-pressed", String(ledLigado)); atualizarFundo();
+    if (ledLigado) atualizarLeds();
+    animarAmbiente();
+    if (!ledLigado) setTimeout(atualizarLeds, 400);
+  });
+  mv.addEventListener("load", () => { _cena = null; _nosT = null; Object.keys(_nosE).forEach((k) => delete _nosE[k]); aplicarSinal(sinalAtual); aplicarBan(); _sinVis = sinalAtual > 0.02; atualizarLeds(); prepararChao(); aplicarRec(recAtual); atualizarTravas(); });
+
+  // Regras de segurança do caminhão: com a escada baixada nada de abrir janelas e portas (iria bater); o toldo é livre.
+  const toast = document.createElement("div"); toast.className = "toast"; toast.setAttribute("role", "status"); palco.appendChild(toast);
+  let toastT = null;
+  function avisar(msg) {
+    toast.textContent = msg; toast.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("on"), 3400);
+  }
+  // Letreiro retrátil: gira na dobradiça da base (nó Letreiro_Pivo), deita sobre o teto do baú e levanta de novo.
+  // O contorno de LED e o halo só acendem com ele em pé.
+  const bSinDei = document.getElementById("letreiro-dei"), bSinPe = document.getElementById("letreiro-pe");
+  function aplicarSinal(a) {
+    const c = cena3d(); if (!c) return;
+    const p = _nosE.Letreiro_Pivo || (_nosE.Letreiro_Pivo = c.getObjectByName("Letreiro_Pivo")); if (!p) return;
+    p.rotation.z = (1 - a) * Math.PI / 2;
+  }
+  function sinal(erguer) {
+    sinalAlvo = erguer ? 1 : 0;
+    bSinDei.setAttribute("aria-pressed", String(!erguer)); bSinPe.setAttribute("aria-pressed", String(erguer));
+    if (!mv.loaded) { sinalAtual = sinalAlvo; return; }
+    cancelAnimationFrame(sinalQuadro);
+    const fim = () => { const v = sinalAtual > 0.02; if (v !== _sinVis) { _sinVis = v; atualizarLeds(); } if (ledNivel > 0) aplicarAmbiente(); atualizarSombra(); };
+    if (reduzir) { sinalAtual = sinalAlvo; aplicarSinal(sinalAtual); fim(); return; }
+    const de = sinalAtual, t0 = performance.now(), ms = 1700;
+    const passo = (t) => {
+      const p = Math.min(1, (t - t0) / ms);
+      const e = erguer ? saltoFim(p, 0.25) : suaveT(p);       // ao levantar assenta com um leve tranco
+      const raw = de + (sinalAlvo - de) * e;
+      sinalAtual = Math.max(0, Math.min(1, raw)); aplicarSinal(raw);
+      fim();
+      if (p < 1) sinalQuadro = requestAnimationFrame(passo);
+    };
+    sinalQuadro = requestAnimationFrame(passo);
+  }
+  bSinDei.addEventListener("click", () => sinal(false));
+  bSinPe.addEventListener("click", () => sinal(true));
+
+  // Bandeiras: cada uma mora num tubo preto fixo, preso ao poste de alumínio do canto do baú por 2 hastes.
+  // Abrir: o mastro sobe de dentro do tubo com o pano enrolado, dá um tranquinho no fim do curso e o pano se solta,
+  // desenrola com mola e balança até assentar. Recolher: o pano enrola e o mastro desce para dentro do tubo.
+  const bBanDei = document.getElementById("bandeiras-dei"), bBanPe = document.getElementById("bandeiras-pe");
+  const BAN = [["Bandeira_Frente_Pivo", "Bandeira_Frente_Panos"], ["Bandeira_Tras_Pivo", "Bandeira_Tras_Panos"]];
+  const BAN_Y = 2.42, BAN_CURSO = 0.36, BAN_ENC = 0.4;   // base do mastro aberto, quanto desce e quanto o mastro telescópico encolhe
+  let banAlvo = 0, banM = [0, 0], banU = [0, 0], banQuadro = null;   // M = mastro (0 dentro do tubo, 1 em cima); U = pano (0 enrolado, 1 aberto)
+  function noBan(nm) { const c = cena3d(); return c ? (_nosE[nm] || (_nosE[nm] = c.getObjectByName(nm))) : null; }
+  function poseBan(i, m, u, ry, rz) {
+    const p = noBan(BAN[i][0]), g = noBan(BAN[i][1]);
+    if (p) { p.position.y = BAN_Y - (1 - m) * BAN_CURSO; p.scale.y = BAN_ENC + (1 - BAN_ENC) * Math.max(0, Math.min(1.02, m)); }   // estica ao sair do tubo
+    if (g) { g.scale.x = 0.04 + 0.96 * Math.max(0, u); g.rotation.y = ry || 0; g.rotation.z = rz || 0; }
+  }
+  function aplicarBan() { BAN.forEach((_, i) => poseBan(i, banM[i], banU[i], 0, 0)); }
+  function bandeiras(erguer) {
+    banAlvo = erguer ? 1 : 0;
+    bBanDei.setAttribute("aria-pressed", String(!erguer)); bBanPe.setAttribute("aria-pressed", String(erguer));
+    cancelAnimationFrame(banQuadro);
+    if (!mv.loaded || reduzir) { banM = [banAlvo, banAlvo]; banU = [banAlvo, banAlvo]; aplicarBan(); if (mv.loaded) atualizarSombra(); return; }
+    const m0 = banM.slice(), u0 = banU.slice(), t0 = performance.now();
+    const T_SUB = 1250, T_SOL = 3200, T_ENR = 550, T_DES = 1150, ATRASO = 200;
+    const fimTotal = ATRASO + (erguer ? T_SUB + T_SOL : T_ENR + T_DES);
+    const passo = (t) => {
+      const tt = t - t0;
+      BAN.forEach((_, i) => {
+        const s = Math.max(0, tt - i * ATRASO);
+        let m, u, ry = 0, rz = 0;
+        if (erguer) {
+          const ts = T_SUB * (1 - m0[i]);                                    // só o que falta subir
+          m = ts > 0 ? m0[i] + (1 - m0[i]) * saltoFim(Math.min(1, s / ts), 0.6) : 1;
+          const q = Math.max(0, (s - ts) / 1000);                           // segundos desde que o pano se soltou
+          if (s < ts) u = u0[i];
+          else {
+            const mola = 1 - Math.exp(-q / 0.16) * Math.cos(2 * Math.PI * 1.7 * q);   // desenrola com mola (passa um pouco e volta)
+            u = Math.min(1.05, u0[i] + (1 - u0[i]) * mola);
+            ry = 0.42 * Math.exp(-q / 0.85) * Math.sin(2 * Math.PI * 1.15 * q) * Math.min(1, q * 6);   // balança em volta do mastro
+            rz = -0.05 * Math.exp(-q / 0.6) * Math.sin(2 * Math.PI * 1.6 * q + 0.8);                     // e oscila um pouco de cima a baixo
+          }
+          if (s >= ts + T_SOL) { u = 1; ry = 0; rz = 0; }
+        } else {
+          const te = T_ENR * u0[i];
+          u = te > 0 ? u0[i] * (1 - suaveT(Math.min(1, s / te))) : 0;
+          const td = T_DES * m0[i];
+          m = td > 0 ? m0[i] * (1 - suaveT(Math.min(1, Math.max(0, s - te) / td))) : 0;
+        }
+        banM[i] = Math.max(0, Math.min(1, m)); banU[i] = Math.max(0, Math.min(1, u));
+        poseBan(i, m, u, ry, rz);
+      });
+      atualizarSombra();
+      if (tt < fimTotal) banQuadro = requestAnimationFrame(passo);
+      else { banM = [banAlvo, banAlvo]; banU = [banAlvo, banAlvo]; aplicarBan(); atualizarSombra(); }
+    };
+    banQuadro = requestAnimationFrame(passo);
+  }
+  bBanDei.addEventListener("click", () => bandeiras(false));
+  bBanPe.addEventListener("click", () => bandeiras(true));
+
+  function escOcupa() { return escAlvo === 1 && !(recAlvo === 0 && recAtual <= 0.001); }          // escada visível e ainda não totalmente baixada (cobre as janelas)
+  function portasFechadas() { return !abertoAlvo && !(duracao > 0 && mv.currentTime > 0.02); }   // fechadas de fato (inclui a animação terminando de fechar)
+  function atualizarTravas() {
+    bAberto.setAttribute("aria-disabled", String(escOcupa()));
+    bEscRec.setAttribute("aria-disabled", String(recAlvo === 0 && !portasFechadas()));
+  }
 
   // Painel de LED da porta traseira: o vídeo do Pan roda na tela quando o caminhão abre e para quando fecha.
   // O vídeo é desenhado num canvas que vira a textura (e o brilho) do material Painel_LED_Tela.
@@ -378,6 +758,38 @@
     if (bAberto.getAttribute("aria-pressed") === "true") irPara(true);
   });
 
+  // Enquadramento: a distância é calculada para o caminhão (e não para a caixa do piso) caber inteiro no visualizador,
+  // levando em conta o ângulo da vista e o formato da tela (computador largo, celular em pé).
+  const ENQ = { cx: 0.15, cz: -1.45, W: 2.5, L: 6.0 };
+  function alturaEnq() { return 2.8; }
+  // Todas as vistas usam a MESMA distância (a do 3/4 dianteiro, que ficou aprovada); só muda com o formato da tela.
+  function distEnq(orb) {
+    const p = orb.split(" ");
+    const az = parseFloat(p[0]), pol = parseFloat(p[1]);
+    const a = az * Math.PI / 180, f = pol * Math.PI / 180;
+    const w = ENQ.W * Math.abs(Math.cos(a)) + ENQ.L * Math.abs(Math.sin(a));        // largura projetada
+    const prof = ENQ.W * Math.abs(Math.sin(a)) + ENQ.L * Math.abs(Math.cos(a));     // profundidade
+    const h = alturaEnq() * Math.sin(f) + prof * Math.cos(f);                       // altura projetada
+    const r = mv.getBoundingClientRect(); const asp = Math.max(0.35, r.width / Math.max(1, r.height));
+    const t = Math.tan(15 * Math.PI / 180);                                         // campo de visão vertical de 30°
+    return Math.max((h / 2) / t, (w / 2) / (t * asp)) * 1.04 + prof * 0.18;
+  }
+  function orbitaVista(b) {
+    const p = (b.dataset.orbita || "40deg 74deg auto").split(" ");
+    const d = distEnq((vistas[0] && vistas[0].dataset.orbita) || "40deg 74deg auto");
+    return parseFloat(p[0]) + "deg " + parseFloat(p[1]) + "deg " + d.toFixed(2) + "m";
+  }
+  function alvoVista() { return ENQ.cx + "m 1.45m " + ENQ.cz + "m"; }
+  function vistaAtiva() { return vistas.find((x) => x.getAttribute("aria-pressed") === "true") || null; }
+  function reenquadrar(salto) {
+    const b = vistaAtiva(); if (!b || !mv.loaded) return;
+    mv.cameraTarget = alvoVista(); mv.cameraOrbit = orbitaVista(b); mv.fieldOfView = "30deg";
+    if (salto && mv.jumpCameraToGoal) mv.jumpCameraToGoal();
+  }
+  mv.addEventListener("load", async () => { await mv.updateComplete; reenquadrar(true); });
+  let _rz = null;
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { clearTimeout(_rz); _rz = setTimeout(() => reenquadrar(false), 150); }).observe(palco);
+
   function marcarVista(botao) {
     vistas.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
   }
@@ -400,8 +812,8 @@
         if (pedido !== pedidoVista) return;
       }
     }
-    mv.cameraTarget = "auto auto auto";
-    mv.cameraOrbit = b.dataset.orbita;
+    mv.cameraTarget = alvoVista();
+    mv.cameraOrbit = orbitaVista(b);
     mv.fieldOfView = "30deg";
   }
   vistas.forEach((b) => b.addEventListener("click", () => irParaVista(b)));
